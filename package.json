@@ -1,0 +1,26 @@
+{
+  "name": "tarja",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cobre os dados pessoais antes de colar um texto na IA e devolve os nomes na resposta.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "mede": "vitest run --config vitest.medida.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/sofia-sans": "^5.3.1",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1"
+  }
+}
