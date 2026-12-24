@@ -1,5 +1,6 @@
 // Gera src/dados/nomes.ts: node scripts/nomes.mjs [pasta para guardar o que baixar]
-// Nomes e sobrenomes: Censo 2022 (IBGE). Uso das palavras: frases do Tatoeba (CC BY 2.0) e do UD Portuguese GSD.
+// Nomes e sobrenomes: Censo 2022 (IBGE). Uso das palavras: frases do Tatoeba (CC BY 2.0).
+// Só entra fonte que uma empresa possa usar num sistema fechado: nada de licença que obrigue a repassar.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -51,15 +52,36 @@ const conta = (frase) => {
 }
 const tatoeba = guarda('tat.bz2', () => curl('https://downloads.tatoeba.org/exports/per_language/por/por_sentences.tsv.bz2'))
 for (const l of execFileSync('bzip2', ['-dc', tatoeba], { maxBuffer: 1e9 }).toString().split('\n')) conta(l.split('\t').at(-1))
-const gsd = guarda('gsd.conllu', () => curl('https://raw.githubusercontent.com/UniversalDependencies/UD_Portuguese-GSD/master/pt_gsd-ud-train.conllu'))
-for (const l of readFileSync(gsd, 'utf8').split('\n')) if (l.startsWith('# text = ')) conta(l.slice(9))
 
 // Nome que também é palavra basta aparecer 3 vezes em minúscula. As outras precisam de 6.
+// Silva, Pereira e Oliveira também são mato e árvore, mas num texto de trabalho são quase sempre gente: sobrenome
+// entre os mais comuns do país só vira palavra se for muito usada, como costa e leite.
 const deGente = new Set([...nomes, ...sobrenomes])
+const comuns = new Set(sobrenomes.slice(0, 100))
+const minimo = (p) => (comuns.has(p) ? 100 : deGente.has(p) ? 3 : 6)
 const palavras = [...uso]
-  .filter(([p, [minuscula, maiuscula]]) => p.length > 2 && minuscula >= (deGente.has(p) ? 3 : 6) && minuscula > maiuscula * 0.35)
+  .filter(([p, [minuscula, maiuscula]]) => p.length > 2 && minuscula >= minimo(p) && minuscula > maiuscula * 0.35)
   .map(([p]) => p)
 const juridicas = 'exmo exma excelentissimo acordao acordaos agravo recurso habeas corpus jurisprudencia ementa'.split(' ')
+// O Tatoeba fala de viagem e de família, quase nunca de trabalho. Estas foram escritas à mão.
+const deEscritorio = `
+  boleto boletos fatura faturas faturamento fatura duplicata recibo recibos nota notas fiscal fiscais imposto impostos tributo guia
+  financeiro comercial administrativo administrativa juridico contabil contabilidade contador contadora tesouraria cobranca cobrancas
+  compras vendas estoque almoxarifado expedicao logistica transportadora frete entrega entregas entregador motorista rastreio pedido pedidos
+  orcamento orcamentos proposta propostas contrato contratos aditivo clausula anexo anexos planilha planilhas relatorio relatorios
+  cadastro protocolo chamado chamados atendimento atendente suporte gerencia gerente supervisor supervisora coordenador coordenadora
+  diretoria diretor diretora analista assistente estagiario estagiaria funcionario funcionaria colaborador colaboradora colaboradores
+  recepcao recepcionista portaria zelador zeladora sindico sindica condominio locatario locataria locador inquilino inquilina imobiliaria
+  fiador fiadora aluguel vistoria reforma obra pedreiro eletricista encanador faxina faxineira
+  cliente clientes fornecedor fornecedores parceiro parceira prestador prestadora terceirizado representante vendedor vendedora
+  salario salarios folha holerite adiantamento ferias rescisao demissao admissao contratacao vaga vagas curriculo entrevista beneficio
+  reembolso estorno devolucao garantia troca conserto assistencia defeito reclamacao reclamacoes multa juros desconto parcela parcelas
+  vencimento prazo atraso inadimplente inadimplencia pagamento pagamentos transferencia deposito extrato saldo pix cartao maquininha
+  reuniao reunioes ata pauta agenda equipe setor departamento filial matriz unidade escritorio sede empresa empresas
+  paciente consulta exame exames laudo prontuario receita convenio plano clinica consultorio enfermeira enfermeiro medico medica
+  matricula mensalidade aluno aluna alunos turma professora professor secretaria
+  prezado prezada prezados atenciosamente cordialmente obrigado obrigada segue conforme favor gentileza urgente assunto
+`.trim().split(/\s+/)
 
 writeFileSync(
   'src/dados/nomes.ts',
@@ -71,10 +93,10 @@ writeFileSync(
 export const NOMES = '${nomes.join(' ')}'
 export const SOBRENOMES = '${sobrenomes.join(' ')}'
 /**
- * Palavras do dia a dia, tiradas de frases do Tatoeba e do UD Portuguese GSD. Rosa, clara e campos também são nome,
- * por isso precisam de mais pistas para levar tarja.
+ * Palavras do dia a dia, contadas em frases do Tatoeba (tatoeba.org, CC BY 2.0). Rosa, clara e campos
+ * também são nome, por isso precisam de mais pistas para levar tarja.
  */
-export const PALAVRAS = '${[...new Set([...palavras, ...juridicas])].sort().join(' ')}'
+export const PALAVRAS = '${[...new Set([...palavras, ...juridicas, ...deEscritorio])].sort().join(' ')}'
 `,
 )
 console.log(nomes.length, 'nomes,', sobrenomes.length, 'sobrenomes,', palavras.length, 'palavras')
