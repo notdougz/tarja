@@ -18,7 +18,7 @@ export type Tipo =
   | 'Usuário'
   | 'IP'
   | 'Senha'
-  | 'Escolhido'
+  | 'Trecho'
 
 /** Um pedaço do texto que não deve ir para a IA. */
 export interface Trecho {
