@@ -29,8 +29,8 @@ export async function copia(texto: string, botao: HTMLButtonElement, feito: stri
     deu = document.execCommand('copy')
     campo.remove()
   }
-  const antes = (botao.dataset.antes ??= botao.textContent!)
+  botao.dataset.antes ??= botao.textContent!
   botao.textContent = deu ? feito : 'O navegador não deixou copiar'
   clearTimeout(Number(botao.dataset.relogio))
-  botao.dataset.relogio = String(setTimeout(() => (botao.textContent = antes), 3200))
+  botao.dataset.relogio = String(setTimeout(() => (botao.textContent = botao.dataset.antes!), 3200))
 }

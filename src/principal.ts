@@ -50,10 +50,11 @@ function escreveTexto(valor: string) {
 
 function cobreTexto(valor: string, escolhas?: { daMao: string[]; abertas: string[] }) {
   erro.hidden = true
-  if (!valor.trim()) return campoTexto.focus()
-  if (valor.length > LIMITE) {
-    erro.textContent = 'Texto grande demais. Cole até 50 mil letras por vez.'
+  const recado = !valor.trim() ? 'Cole um texto primeiro.' : valor.length > LIMITE ? 'Texto grande demais. Cole até 50 mil letras por vez.' : ''
+  if (recado) {
+    erro.textContent = recado
     erro.hidden = false
+    campoTexto.focus()
     return
   }
   campoTexto.hidden = true
@@ -73,16 +74,22 @@ function escreveResposta(valor: string) {
   campoResposta.hidden = false
   telaResposta.hidden = aviso.hidden = true
   trocarResposta.hidden = true
-  copiarResposta.disabled = true
+  copiarResposta.dataset.antes = copiarResposta.textContent = 'Devolver os nomes'
 }
 
 function devolveResposta(valor: string) {
-  if (!valor.trim() || valor.length > LIMITE * 2) return
+  const recado = !valor.trim() ? 'Cole a resposta da IA primeiro.' : valor.length > LIMITE * 2 ? 'Resposta grande demais. Cole um pedaço por vez.' : ''
+  if (recado) {
+    aviso.textContent = recado
+    aviso.hidden = false
+    campoResposta.focus()
+    return
+  }
   resposta = valor
   campoResposta.hidden = true
   telaResposta.hidden = false
   trocarResposta.hidden = exemplo
-  copiarResposta.disabled = false
+  copiarResposta.dataset.antes = copiarResposta.textContent = 'Copiar com os nomes'
   pronta = mostraResposta(telaResposta, aviso, resposta, papel.etiquetas)
   guarda()
 }
@@ -104,13 +111,15 @@ trocarResposta.onclick = () => {
 // Colou, já cobre. Quem digita usa o botão.
 campoTexto.addEventListener('paste', () => setTimeout(() => cobreTexto(campoTexto.value)))
 campoResposta.addEventListener('paste', () => setTimeout(() => devolveResposta(campoResposta.value)))
-campoResposta.addEventListener('change', () => devolveResposta(campoResposta.value))
 
 copiar.onclick = () => {
   if (!campoTexto.hidden) return cobreTexto(campoTexto.value)
   void copia(papel.quantas ? `${papel.saida()}\n\n${AVISO_PARA_IA}` : papel.saida(), copiar, 'Copiado. Agora cole na IA')
 }
-copiarResposta.onclick = () => void copia(pronta, copiarResposta, 'Copiado')
+copiarResposta.onclick = () => {
+  if (!campoResposta.hidden) return devolveResposta(campoResposta.value)
+  void copia(pronta, copiarResposta, 'Copiado')
+}
 
 document.addEventListener('selectionchange', () => {
   const alvo = telaTexto.hidden ? null : papel.selecionado()
