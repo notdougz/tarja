@@ -70,7 +70,7 @@ export class Texto {
     // Se a pessoa cobre de novo um dado que tinha aberto, ele fecha.
     for (const c of this.cobertos) if (this.texto.slice(c.inicio, c.fim).includes(alvo)) this.abertas.delete(c.etiqueta)
     getSelection()?.removeAllRanges()
-    this.refaz()
+    this.refaz(new Set(this.cobertos.map((c) => c.inicio)))
   }
 
   private alterna(alvo: EventTarget | null) {
@@ -89,7 +89,8 @@ export class Texto {
     m.setAttribute('aria-label', aberta ? `${m.textContent}, sem tarja. Cobrir` : `${rotulo}, coberto. Mostrar`)
   }
 
-  private refaz() {
+  /** As tarjas em `prontas` já estavam na tela: redesenha sem passar de novo, para o dado não aparecer nem por um instante. */
+  private refaz(prontas = new Set<number>()) {
     const trechos = [...this.achados]
     for (const alvo of this.daMao) {
       for (let i = this.texto.indexOf(alvo); i >= 0; i = this.texto.indexOf(alvo, i + alvo.length)) {
@@ -104,18 +105,20 @@ export class Texto {
 
     const nos: Node[] = []
     let i = 0
-    cobertos.forEach((c, n) => {
+    let novas = 0
+    for (const c of cobertos) {
       if (c.inicio > i) nos.push(this.solto(i, c.inicio))
       const valor = this.texto.slice(c.inicio, c.fim)
       const m = cria('mark', { className: 'tarja', tabIndex: 0, dados: { i: String(c.inicio), rotulo: c.etiqueta } }, valor)
       m.setAttribute('role', 'button')
-      m.style.setProperty('--ordem', String(Math.min(n, 14)))
+      if (prontas.has(c.inicio)) m.classList.add('pronta')
+      else m.style.setProperty('--ordem', String(Math.min(novas++, 14)))
       // A etiqueta é estreita, mas "Eva" é mais estreita ainda: completa a largura.
       m.style.setProperty('--folga', `${Math.max(0, c.etiqueta.length * 0.36 - valor.length * 0.46).toFixed(2)}em`)
       this.pinta(m, c.etiqueta)
       nos.push(m)
       i = c.fim
-    })
+    }
     if (i < this.texto.length) nos.push(this.solto(i, this.texto.length))
     this.tela.replaceChildren(...nos)
     this.mudou()

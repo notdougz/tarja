@@ -400,11 +400,11 @@ summary {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .passa .tarja {
+  .passa .tarja:not(.pronta) {
     animation: passa 0.34s cubic-bezier(0.3, 0, 0.1, 1) calc(0.35s + var(--ordem) * 0.12s) backwards;
   }
 
-  .passa .tarja::before {
+  .passa .tarja:not(.pronta)::before {
     animation: surge 0.15s linear calc(0.62s + var(--ordem) * 0.12s) backwards;
   }
 }
