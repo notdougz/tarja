@@ -49,6 +49,29 @@ Para repetir a conta: `npm run mede`.
 - Copiar pelo teclado também sai com as tarjas.
 - O que a pessoa cola entra como texto, nunca como HTML.
 
+## Usar na sua empresa
+
+Pode copiar, mudar e usar em sistema fechado, de graça. A licença é MIT.
+
+**Ter a sua cópia.** `npm run build` gera um site parado em `dist/`. Ele roda em qualquer hospedagem ou servidor interno: não precisa de banco de dados, chave nem servidor de aplicação. Fora da raiz do domínio, use `npx vite build --base=/sua-pasta/`.
+
+Duas coisas para acertar na cópia: o endereço em `index.html`, que é `tarja.techdoug.com`, e as regras de segurança. Elas estão em `public/.htaccess`, que só o Apache e o LiteSpeed leem. Em Nginx, IIS ou CDN, repita aqueles cabeçalhos na configuração.
+
+**Encaixar no seu sistema.** `src/motor` e `src/dados` não dependem de nada e rodam no navegador ou no Node. Dá para pôr entre o seu atendimento e a IA:
+
+```ts
+import { AVISO_PARA_IA, acha, etiqueta, troca } from './motor/cobre'
+import { devolve } from './motor/devolve'
+
+const { cobertos, etiquetas } = etiqueta(mensagem, acha(mensagem))
+const resposta = await perguntaParaIA(`${troca(mensagem, cobertos)}\n\n${AVISO_PARA_IA}`)
+const { pedacos, semDono } = devolve(resposta, etiquetas)
+
+const final = pedacos.map((p) => p.texto).join('') // com os nomes de volta
+```
+
+`semDono` traz as etiquetas que a IA inventou. Sem uma pessoa lendo no meio, conte com o que escapa: veja a tabela acima. Este exemplo é testado em `test/encaixe.test.ts`.
+
 ## Rodar
 
 ```sh
@@ -57,10 +80,10 @@ npm run dev
 npm test
 ```
 
-`node scripts/nomes.mjs` baixa de novo a lista de nomes do IBGE.
+`node scripts/nomes.mjs` baixa as fontes e refaz a lista de nomes.
 
 ## Fontes
 
-Nomes: Censo Demográfico 2022, IBGE. Palavras do dia a dia: frases do [Tatoeba](https://tatoeba.org) (CC BY 2.0) e do [UD Portuguese GSD](https://github.com/UniversalDependencies/UD_Portuguese-GSD). Medida: LeNER-Br, de Luz de Araujo e colegas, 2018.
+Nomes: Censo Demográfico 2022, IBGE. Palavras do dia a dia: contagem em frases do [Tatoeba](https://tatoeba.org) (CC BY 2.0), mais uma lista de escritório escrita à mão. Medida: LeNER-Br, de Luz de Araujo e colegas, 2018.
 
 Código sob licença MIT. Todos os exemplos são inventados.
