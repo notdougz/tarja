@@ -1,6 +1,14 @@
 @import '@fontsource-variable/sofia-sans';
 @import '@fontsource-variable/sofia-sans-extra-condensed';
 
+/* Enquanto a fonte do título não chega, a de reserva ocupa a mesma largura e a página não pula. */
+@font-face {
+  font-family: 'Reserva Estreita';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Liberation Sans Bold');
+  font-weight: 100 900;
+  size-adjust: 61.5%;
+}
+
 :root {
   --balcao: #a9d8cd;
   --caixa: #ffffff;
@@ -9,7 +17,7 @@
   --fraca: #4a5f5a;
   --preta: #000000;
   --vermelha: #c8102e;
-  --estreita: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+  --estreita: 'Sofia Sans Extra Condensed Variable', 'Reserva Estreita', sans-serif;
   color-scheme: light;
   font-family: 'Sofia Sans Variable', system-ui, sans-serif;
   font-size: 18px;
@@ -189,11 +197,6 @@ textarea {
   overflow-wrap: anywhere;
 }
 
-.papel {
-  max-height: 60vh;
-  overflow-y: auto;
-}
-
 textarea {
   display: block;
   min-height: 250px;
@@ -283,14 +286,18 @@ mark {
 
 .cobrir {
   position: sticky;
-  bottom: 12px;
+  z-index: 1;
+  bottom: 90px;
   margin: 0 26px 18px;
   align-self: start;
   background: var(--tinta);
   color: #fff;
 }
 
+/* Texto comprido: o botão acompanha a leitura, grudado no fim da tela. */
 .faixa {
+  position: sticky;
+  bottom: 0;
   min-height: 78px;
   padding: 12px 26px;
   border: 0;
@@ -312,12 +319,6 @@ mark {
   text-decoration: underline;
   text-decoration-thickness: 3px;
   text-underline-offset: 6px;
-}
-
-.faixa:disabled {
-  cursor: default;
-  text-decoration: none;
-  color: #ffffffb8;
 }
 
 .faixa:focus-visible {
@@ -360,6 +361,21 @@ summary {
 
   .caixas {
     grid-template-columns: 1.12fr 1fr;
+  }
+}
+
+/* No dedo, a tarja precisa de altura para não acertar a de cima. */
+@media (pointer: coarse) {
+  .papel {
+    line-height: 2.15;
+  }
+
+  .tarja {
+    padding-block: 0.34em 0.38em;
+  }
+
+  .tarja::before {
+    top: 0.34em;
   }
 }
 
