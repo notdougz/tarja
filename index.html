@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tarja: cubra os dados antes de colar na IA</title>
+    <meta
+      name="description"
+      content="Cobre nome, CPF, telefone e endereço antes de você colar um texto na IA, e devolve os nomes na resposta. Grátis, sem cadastro, sem enviar nada."
+    />
+    <meta name="theme-color" content="#a9d8cd" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content="https://tarja.techdoug.com/" />
+    <meta property="og:title" content="Vai colar na IA? Passe a tarja antes." />
+    <meta property="og:description" content="Cobre nome, CPF, telefone e endereço. Quando a IA responde, os nomes voltam." />
+    <meta property="og:image" content="https://tarja.techdoug.com/compartilhar.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://tarja.techdoug.com/" />
+    <link rel="icon" href="/icone.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/estilo.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Vai colar na IA? <span>Passe a tarja antes.</span></h1>
+        <p>Cobre nome, CPF, telefone e endereço. Quando a IA responde, os nomes voltam.</p>
+      </header>
+
+      <div class="caixas">
+        <section class="caixa preta" aria-labelledby="titulo-texto">
+          <div class="topo">
+            <h2 id="titulo-texto">O que vai para a IA</h2>
+            <button type="button" class="leve" id="trocar">Usar o meu texto</button>
+          </div>
+          <div class="papel" id="texto"></div>
+          <textarea id="campo-texto" hidden aria-labelledby="titulo-texto" placeholder="Cole aqui o e-mail, a mensagem ou o contrato" spellcheck="false"></textarea>
+          <p class="nota" id="dica">
+            Toque numa tarja para tirar. Selecione um trecho para cobrir. Apelido e nome raro podem escapar: leia antes de copiar.
+          </p>
+          <p class="nota erro" id="erro" role="alert" hidden></p>
+          <button type="button" class="leve cobrir" id="cobrir" hidden>Cobrir</button>
+          <button type="button" class="faixa" id="copiar">Copiar sem os dados</button>
+        </section>
+
+        <section class="caixa vermelha" aria-labelledby="titulo-resposta">
+          <div class="topo">
+            <h2 id="titulo-resposta">O que a IA respondeu</h2>
+            <button type="button" class="leve" id="trocar-resposta" hidden>Colar outra</button>
+          </div>
+          <div class="papel" id="resposta"></div>
+          <textarea id="campo-resposta" hidden aria-labelledby="titulo-resposta" placeholder="Cole aqui a resposta. Os nomes voltam para o lugar." spellcheck="false"></textarea>
+          <p class="nota" id="aviso" role="status" hidden></p>
+          <button type="button" class="faixa" id="copiar-resposta">Copiar com os nomes</button>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <p>Nada sai deste aparelho. O texto some quando você fecha a aba.</p>
+      <details>
+        <summary>O que ele acha e o que escapa</summary>
+        <p>
+          Procura nome de gente, CPF, CNPJ, RG, CNH, telefone, e-mail, endereço, CEP, data de nascimento, cartão, conta, chave Pix,
+          placa, número de processo, empresa com Ltda ou S.A. e senha. Valores e datas comuns ficam, porque a IA precisa deles.
+        </p>
+        <p>
+          Os nomes saem da lista do Censo 2022 e das palavras em volta, sem usar IA. Em decisões de tribunal que ele nunca tinha
+          visto, cobriu por inteiro 91 de cada 100 nomes. O resto é com você: leia antes de copiar.
+        </p>
+      </details>
+      <p><a href="https://github.com/notdougz/tarja">Código aberto</a>, feito por <a href="https://techdoug.com">Doug</a></p>
+    </footer>
+    <script type="module" src="/src/principal.ts"></script>
+  </body>
+</html>
